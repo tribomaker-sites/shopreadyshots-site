@@ -207,6 +207,8 @@
   .lead-form .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
   @media (max-width:760px) { .lead-box { grid-template-columns:1fr; padding:26px 20px; gap:22px; } }
 </style>
+<script>window.CF = { site: "shopreadyshots", lang: "en", pixel: "", preco: 149, moeda: "USD", secao: "pricing" };</script>
+<script src="/assets/rastreio.js" defer></script>
 </head>
 <body>
 <script>document.documentElement.classList.add('js'); document.body.classList.add('js');</script>
@@ -420,16 +422,6 @@
   (function () {
     const CAPTURA_URL = "https://wuohitlbovcpxujdhvjc.supabase.co/functions/v1/fazendinha-captura";
     const SITE = "shopreadyshots", PDF = "assets/ShopReady_Shots_Photo_Prep_Guide.pdf";
-    // contador: só o site, o evento e o domínio de onde a pessoa veio. sem cookie, sem ip.
-    const ev = (evento) => {
-      if (!CAPTURA_URL || navigator.webdriver) return;
-      let origem = '';
-      try { const h = document.referrer ? new URL(document.referrer).hostname : ''; origem = h === location.hostname ? '' : h; } catch (_) {}
-      try { navigator.sendBeacon(CAPTURA_URL + '/evento', new Blob([JSON.stringify({ site: SITE, evento, origem })], { type: 'text/plain' })); } catch (_) {}
-    };
-    ev('visita');
-    document.querySelectorAll('a[href*="buy.stripe.com"], a[href*="pay.hotmart.com"], .buy-link').forEach((a) =>
-      a.addEventListener('click', () => { if (/stripe\.com|hotmart\.com/.test(a.href)) ev('clique_comprar'); }));
     const f = document.getElementById('lead-form');
     if (!f) return;
     f.addEventListener('submit', async (e) => {
@@ -437,7 +429,8 @@
       const email = f.email.value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { f.email.focus(); f.email.select(); return; }
       const btn = f.querySelector('button'); btn.disabled = true;
-      ev('isca');
+      window.cf && cf.evento('isca');
+      window.cf && cf.pixel('Lead');
       if (CAPTURA_URL && !f.website.value) {
         try {
           // text/plain: pedido simples, sem pré-checagem de cors
